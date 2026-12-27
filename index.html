@@ -3,8 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>When should a robot switch simulators? · RPL Group 9</title>
-<meta name="description" content="Train in a cheap simulator, then switch to an accurate one. Switch too late and the robot ends up worse than with no practice. An interactive 3D tour of when to switch, with live physics, films and the evidence.">
+<title>When should a robot switch simulators? | Mpemba-like transfer in RL · NTU</title>
+<meta name="description" content="Explore Mpemba-like negative transfer in multi-fidelity reinforcement learning. Try the 3D pendulum, compare switching times and see the robot trials.">
+<link rel="canonical" href="https://jasonliaojcs.github.io/mpemba-rl/">
+<link rel="sitemap" type="application/xml" href="https://jasonliaojcs.github.io/mpemba-rl/sitemap.xml">
+<!-- Licenses for bundled libraries and fonts: THIRD-PARTY-NOTICES.txt -->
+<meta property="og:url" content="https://jasonliaojcs.github.io/mpemba-rl/">
+<meta property="og:site_name" content="NTU · Robot Perception and Learning">
+<meta property="og:image:alt" content="A simulated pendulum and the swing-up results for three different training schedules.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="When should a robot switch simulators?">
 <meta property="og:description" content="An interactive 3D tour of Mpemba-like negative transfer in multi-fidelity reinforcement learning. RPL Group 9, National Taiwan University.">
@@ -83,7 +89,7 @@
     <div class="kicker">02 · See it</div>
     <h2>Same start. <em>Only the middle arm stays up.</em></h2>
   </section>
-  <figure class="vid wide" id="vA" data-s="5"><video src="media/v02.mp4" muted loop playsinline preload="auto"></video><figcaption><b>Swing-up in HF, after the same 250 HF rounds</b><span>HF only · switch at round 100 · switch at round 800 · click to enlarge</span></figcaption></figure>
+  <figure class="vid wide" id="vA" data-s="5"><video src="media/v02.mp4" muted loop playsinline preload="metadata"></video><figcaption><b>Swing-up in HF, after the same 250 HF rounds</b><span>HF only · switch at round 100 · switch at round 800 · click to enlarge</span></figcaption></figure>
 
   <!-- stop 6 · stamping -->
   <section class="panel L narrow" data-s="6-6">
@@ -92,7 +98,7 @@
     <p class="lede">Springs approximate rubber in LF. Finite elements resolve it in HF. One press takes 0.3 s versus 342 s. Both teach alignment.</p>
     <p class="lede">Switching at 180 or 1,000 LF rounds scores <b>92.4 vs 92.8</b> out of 100. When does timing matter?</p>
   </section>
-  <figure class="vid side" id="vB" data-s="6"><video src="media/v03.mp4" muted loop playsinline preload="auto"></video><figcaption><b>Stamping in HF</b><span>switch at round 180 · round 1000 · click to enlarge</span></figcaption></figure>
+  <figure class="vid side" id="vB" data-s="6"><video src="media/v03.mp4" muted loop playsinline preload="metadata"></video><figcaption><b>Stamping in HF</b><span>switch at round 180 · round 1000 · click to enlarge</span></figcaption></figure>
 
   <!-- stops 7–8 · indicator A -->
   <section class="panel L" data-s="7-8">
@@ -165,7 +171,7 @@
     <p class="lede">Earlier policy-specific switches solve <b class="o">16 of 18</b> runs versus <b>9 of 18</b> at round 200. Total compute time falls 13–76% across four settings. Restoring the missing physics in LF raises late-switch passes from zero to <b>5/5 for cable, 3/3 for bowl and 4/5 for Hopper</b>.</p>
   </section>
   <figure class="vid player int" id="vR" data-s="13">
-    <video src="media/v06.mp4" muted playsinline preload="auto"></video>
+    <video src="media/v06.mp4" muted playsinline preload="metadata"></video>
     <figcaption>
       <nav id="tabs">
         <button data-src="media/v06.mp4" class="on"><b>Hopper</b>elastic leg</button>
