@@ -858,7 +858,7 @@ function frame(dt) {
     if (P.a === 0) inn = Math.min(inn, introK);
     if (inn * (1 - out) < .002) { if (P.on) { P.el.style.visibility = 'hidden'; P.on = false; } continue; }
     if (!P.on) { P.el.style.visibility = 'visible'; P.on = true; }
-    const n = P.kids.length, d = .55 / n, lift = P.a === RSTOP && W >= 900 ? cine : 0;
+    const n = P.kids.length, d = .55 / n, lift = P.a === RSTOP && W > 900 ? cine : 0;
     for (let k = 0; k < n; k++) {
       const K = P.kids[k], t = clamp((inn - k * d) / (1 - (n - 1) * d)), te = eo(t);
       if (K.words) {
@@ -880,10 +880,10 @@ function frame(dt) {
     V.el.style.transform = 'translate3d(' + ((1 - k) * 7).toFixed(2) + 'vw,' + ((1 - k) * 5 - out * 6).toFixed(2) + 'vh,0) rotateY(' + ((1 - k) * -26).toFixed(2) + 'deg) rotateX(' + ((1 - k) * 8).toFixed(2) + 'deg) scale(' + (.88 + .12 * k).toFixed(3) + ')';
     V.el.style.opacity = a.toFixed(3);
     if (V.el.id === 'vR') {
-      if (W >= 900) {
+      if (W > 900) {
         const ar = V.v.videoWidth ? V.v.videoWidth / V.v.videoHeight : 2.9;
-        const h0 = Math.min(H * .42, W * .88 / ar), h1 = Math.min(H * .68, W * .9 / ar), hh = lerp(h0, h1, s5(clamp(cine)));
-        if (Math.abs(hh - (V.hh || 0)) > .4) { V.hh = hh; V.v.style.height = hh.toFixed(1) + 'px'; V.v.style.maxHeight = 'none'; V.v.style.maxWidth = 'none'; V.v.style.width = (hh * ar).toFixed(1) + 'px'; }
+        const h0 = Math.min(H * .42, W * .88 / ar), h1 = Math.min(H * .68, Math.max(H * .42, H * .80 - 100), W * .9 / ar), hh = lerp(h0, h1, s5(clamp(cine)));
+        if (Math.abs(hh - (V.hh || 0)) > .4 || ar !== V.ar) { V.ar = ar; V.hh = hh; V.v.style.height = hh.toFixed(1) + 'px'; V.v.style.maxHeight = 'none'; V.v.style.maxWidth = 'none'; V.v.style.width = (hh * ar).toFixed(1) + 'px'; }
       } else if (V.hh) { V.hh = 0; V.v.style.height = V.v.style.maxHeight = V.v.style.maxWidth = V.v.style.width = ''; }
     }
     if (a > .6 && !V.play) { V.play = true; try { V.v.currentTime = 0; } catch (err) {} V.v.play().catch(() => {}); } else if (a < .2 && V.play) { V.v.pause(); V.play = false; }

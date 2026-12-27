@@ -260,3 +260,9 @@ h2{text-wrap:balance}.panel .lede{text-wrap:pretty}
  #stage .panel .steps p{font-size:14px}
  #stage .panel .steps div{padding:7px 0}
 }
+@media(min-width:901px){
+ #vR figcaption span{letter-spacing:.035em;font-size:clamp(10px,.87vw,12px);line-height:1.2}
+ #vR figcaption b.pass-count{color:var(--paper)}
+ #stage .TC h2{font-size:min(3.1vw,5.6vh,52px)}
+}
+@media(max-width:900px){#vR .pass-count{display:none}}
