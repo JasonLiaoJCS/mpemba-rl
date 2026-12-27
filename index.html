@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When should a robot switch simulators? · RPL Group 9</title>
+<meta name="description" content="Train in a cheap simulator, then switch to an accurate one. Switch too late and the robot ends up worse than with no practice. An interactive 3D tour of when to switch, with live physics, films and the evidence.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="When should a robot switch simulators?">
+<meta property="og:description" content="An interactive 3D tour of Mpemba-like negative transfer in multi-fidelity reinforcement learning. RPL Group 9, National Taiwan University.">
+<meta property="og:image" content="https://jasonliaojcs.github.io/mpemba-rl/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#070d13">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="track"></div>
+<div id="stage">
+  <canvas id="gl"></canvas>
+  <div id="vig"></div>
+  <div id="labels"></div>
+
+  <div class="hud" id="brand"><b>RPL</b> Group 9 <i></i> Mpemba-like negative transfer</div>
+  <div class="hud" id="chap"><span class="n" id="chapN">00</span><span class="of">/ 08</span><span id="chapT">Opening</span></div>
+  <div class="hud" id="keys"><kbd>Space</kbd> next <kbd>↑</kbd><kbd>↓</kbd> step <kbd>0–8</kbd> chapter <kbd>Q</kbd> evidence <kbd>L</kbd> quality <kbd>F</kbd> full screen</div>
+  <div id="quality" role="status" aria-live="polite"></div><div id="rail"></div><div id="bar"></div>
+  <div id="scrollhint">Scroll</div>
+  <div id="wipe"><b>01</b><span></span></div>
+
+  <!-- stop 0 · hero -->
+  <section class="panel L hero" data-s="0-0">
+    <div class="kicker">Robot Perception and Learning · Group 9</div>
+    <h1>When should<br>a robot <em>switch<br>simulators?</em></h1>
+    <p class="lede">A cheap simulator can teach a robot to balance. Train too long and it performs <b>worse than if it had skipped that training.</b></p>
+    <div class="big">
+      <div><div class="num m">17.4<small>%</small></div><div class="cap">HF only</div></div>
+      <div><div class="num o">46.4<small>%</small></div><div class="cap">switch after 100 rounds</div></div>
+      <div><div class="num m">11.8<small>%</small></div><div class="cap">switch after 800 rounds</div></div>
+    </div>
+    <p class="note">Swing-up success · 250 high-fidelity (HF) rounds · 21 seeds</p>
+  </section>
+
+  <!-- stop 1 · three rigs -->
+  <section class="panel L narrow" data-s="1-1">
+    <div class="kicker">01 · Two simulators</div>
+    <h2>Same controller. <em>Different physics.</em></h2>
+    <p class="lede"><b>Low fidelity (LF)</b> bolts the motor straight to the arm. Fast to simulate, but it leaves out the spring.</p>
+    <p class="lede"><b>High fidelity (HF)</b> puts a torsion spring between them. The arm can now lag behind the motor.</p>
+    <p class="lede">All three arms run the same controller, designed for the LF model. Watch the soft spring on the right.</p>
+    <span class="chip">Live model · same controller, different couplings</span>
+  </section>
+
+  <!-- stop 2 · exploded -->
+  <section class="panel R" data-s="2-2">
+    <div class="kicker">01 · Inside the HF model</div>
+    <h2>One part makes the difference: <em>the spring.</em></h2>
+    <p class="lede">LF leaves it out. HF keeps it, so the arm can lag behind the motor and whip back.</p>
+    <p class="lede">The softer the spring, the further the two simulators drift apart: a mean twist of <b>7°</b> with a stiff spring, <b>65°</b> with a soft one.</p>
+  </section>
+
+  <!-- stop 3 · live -->
+  <section class="panel L int" data-s="3-3">
+    <div class="kicker">01 · Try it</div>
+    <h2>Change the <em>spring stiffness.</em></h2>
+    <p class="lede">The controller was designed for the rigid LF arm. Stiffen the spring and it works. Soften it and the arm twists away from the motor.</p>
+    <div class="slider">
+      <div class="srow"><span>soft</span><input id="kslider" type="range" min="0" max="1000" value="122" aria-label="Spring stiffness"><span>stiff</span></div>
+      <div class="sread"><div><b id="kval">2.0</b><i>stiffness k, N·m/rad</i></div><div><b id="twval">0°</b><i>twist right now</i></div><div><b id="okval">—</b><i>LF controller in HF</i></div></div>
+    </div>
+    <p class="note">Live physics in your browser, with a hand-written LF controller in place of our trained policies</p>
+  </section>
+
+  <!-- stop 4 · bars -->
+  <section class="panel L" data-s="4-4">
+    <div class="kicker">02 · The surprise</div>
+    <h2>More LF practice.<br><em>Less HF success.</em></h2>
+    <p class="lede">Every policy gets the <b>same 250 rounds</b> of HF training. Only the amount of LF practice before the switch differs.</p>
+    <p class="lede">Round 100 beats both no practice and round 800, in <b>21 of 21 seeds</b>. We call it Mpemba-like negative transfer, after the effect where hot water can freeze before cold.</p>
+  </section>
+
+  <!-- stop 5 · swing-up video -->
+  <section class="panel T" data-s="5-5">
+    <div class="kicker">02 · See it</div>
+    <h2>Same start. <em>Only the middle arm stays up.</em></h2>
+  </section>
+  <figure class="vid wide" id="vA" data-s="5"><video src="media/v02.mp4" muted loop playsinline preload="auto"></video><figcaption><b>Swing-up in HF, after the same 250 HF rounds</b><span>HF only · switch at round 100 · switch at round 800 · click to enlarge</span></figcaption></figure>
+
+  <!-- stop 6 · stamping -->
+  <section class="panel L narrow" data-s="6-6">
+    <div class="kicker">02 · The contrast</div>
+    <h2><span class="t">Stamping</span> is the opposite.</h2>
+    <p class="lede">Springs approximate rubber in LF. Finite elements resolve it in HF. One press takes 0.3 s versus 342 s. Both teach alignment.</p>
+    <p class="lede">Switching at 180 or 1,000 LF rounds scores <b>92.4 vs 92.8</b> out of 100. When does timing matter?</p>
+  </section>
+  <figure class="vid side" id="vB" data-s="6"><video src="media/v03.mp4" muted loop playsinline preload="auto"></video><figcaption><b>Stamping in HF</b><span>switch at round 180 · round 1000 · click to enlarge</span></figcaption></figure>
+
+  <!-- stops 7–8 · indicator A -->
+  <section class="panel L" data-s="7-8">
+    <div class="kicker">03 · Indicator A</div>
+    <h2>Will waiting hurt? <em>Ask the critic.</em></h2>
+    <p class="lede">The critic predicts future reward. A measures how strongly an LF update affects HF predictions. The <b>cross blocks</b> show that link. Compare the stiff and soft springs.</p>
+    <div class="rows">
+      <div class="row"><span><b class="te">A ≥ 0.9</b> &nbsp;LF and HF learn together</span><span>train LF to the end</span></div>
+      <div class="row hi"><span>A &lt; 0.9 &nbsp;timing matters</span><span>use Indicator B</span></div>
+    </div>
+    <p class="note">Height shows gradient overlap · orange marks negative values<br>LF round 25 · 64 HF rollouts, 27 s · no HF training</p>
+  </section>
+
+  <!-- stop 9 · A ranks the loss -->
+  <section class="panel L" data-s="9-9">
+    <div class="kicker">03 · Does it work?</div>
+    <h2>Lower A predicts <em>larger losses.</em></h2>
+    <p class="lede">24 swing-up settings with different springs and tip masses. Each pillar is one setting: its place along the axis is <b>A</b>, its height is <b>what a late switch loses</b>.</p>
+    <div class="rows">
+      <div class="row hi"><span>20 settings with A &lt; 0.9</span><span>median loss 27.3 pts</span></div>
+      <div class="row"><span><b class="te">4 settings with A ≥ 0.9</b></span><span>all lose < 1 pt</span></div>
+    </div>
+    <p class="note">Spearman ρ = −0.88 · loss in percentage points of HF success</p>
+  </section>
+
+  <!-- stop 10 · why 85 -->
+  <section class="panel R" data-s="10-10">
+    <div class="kicker">04 · Why 85%</div>
+    <h2>The gain fades.<br><em>The cost stays.</em></h2>
+    <p class="lede">The <b class="te">hill</b> shows how much shared skill one more round adds. The gain peaks at 50% LF success. The <b class="o">sheet</b> models the cost of LF habits and lost plasticity. They balance near 85% on the way down.</p>
+    <div class="rows">
+      <div class="row"><span>60 to 20 rounds before 85%</span><span class="te">+2.2</span></div>
+      <div class="row"><span>final 20 rounds before 85%</span><span class="te">+0.8</span></div>
+      <div class="row"><span>right after 85%</span><span>+0.05</span></div>
+      <div class="row hi"><span>later</span><span>−0.5</span></div>
+    </div>
+    <p class="note">Measured value of one more LF round, in points of final HF success</p>
+  </section>
+
+  <!-- stop 11 · indicator B -->
+  <section class="panel L" data-s="11-11">
+    <div class="kicker">05 · Indicator B</div>
+    <h2>Every policy has <em>its own moment.</em></h2>
+    <p class="lede"><b>84 of 160 development policies</b> reach 85% LF success anywhere from round <b>65</b> to round <b>295</b>, so a fixed round misses the mark.</p>
+    <p class="lede">Switch when LF success first reaches <b>85%</b>. In swing-up, we cap the wait at round 200.</p>
+    <div class="rows">
+      <div class="row"><span>HF only</span><span>5.1%</span></div>
+      <div class="row"><span>Fixed round, tuned in advance</span><span>42.7%</span></div>
+      <div class="row"><span>Same rounds, shuffled</span><span>45.8%</span></div>
+      <div class="row hi"><span>Indicator B</span><span>49.7%</span></div>
+    </div>
+    <p class="note">Final HF success on 8 held-out seeds · 34% less time to 40% success vs. fixed</p>
+  </section>
+
+  <!-- stop 12 · mechanism -->
+  <section class="panel R" data-s="12-12">
+    <div class="kicker">06 · Why waiting hurts</div>
+    <h2>Two costs keep growing <em>after the task is learned.</em></h2>
+    <div class="two">
+      <div><h4>Transfer conflict</h4><p>Tested in HF with no fine-tuning, success peaks at <b>94–100%</b>, then falls to <b>2–3%</b>. The LF score still reads 100%.</p></div>
+      <div><h4>Plasticity loss</h4><p>Exploration noise shrinks and about <b>35%</b> of hidden units saturate. Stamping stays near 3%.</p></div>
+    </div>
+    <p class="note">Orange marks saturated units in this schematic. Teal units still respond.</p>
+  </section>
+
+  <!-- stop 13 · robots -->
+  <section class="panel TC" data-s="13-13">
+    <div class="kicker">07 · Validation</div>
+    <h2>Three more tasks. <em>Earlier wins.</em></h2>
+    <p class="lede">Earlier policy-specific switches solve <b class="o">16 of 18</b> runs versus <b>9 of 18</b> at round 200. Total compute time falls 13–76% across four settings. Restoring the missing physics in LF raises late-switch passes from zero to <b>5/5 for cable, 3/3 for bowl and 4/5 for Hopper</b>.</p>
+  </section>
+  <figure class="vid player int" id="vR" data-s="13">
+    <video src="media/v06.mp4" muted playsinline preload="auto"></video>
+    <figcaption>
+      <nav id="tabs">
+        <button data-src="media/v06.mp4" class="on"><b>Hopper</b>elastic leg</button>
+        <button data-src="media/v04.mp4"><b>Cable</b>20 links</button>
+        <button data-src="media/v05.mp4"><b>Bowl</b>16 loose balls</button>
+      </nav>
+      <span>Checked afterwards: 17 of 18 reached 85% of attainable LF success by the switch · click the video to enlarge</span>
+    </figcaption>
+  </figure>
+
+  <!-- stop 14 · rule -->
+  <section class="panel L" data-s="14-14">
+    <div class="kicker">08 · The rule</div>
+    <h2>Measure A early. <em>Then decide.</em></h2>
+    <div class="steps">
+      <div><b>01</b><p>At LF round 25, measure <span>A</span> with a few HF rollouts.</p></div>
+      <div><b>02</b><p><span>A ≥ 0.9</span> &nbsp;train in LF to the end.<br><span class="o">A &lt; 0.9</span> &nbsp;use the 85% rule for each policy.</p></div>
+      <div><b>03</b><p>Fine-tune in HF. Neither indicator needs any HF training.</p></div>
+    </div>
+    <p class="note">Press <kbd>Q</kbd> for figures or <kbd>V</kbd> for films<br>Cheng-Hsuan Lee · Chih-Hsiang Liao · Yi-Cheng Wang · En-Hsin Tsai<br>National Taiwan University</p>
+  </section>
+</div>
+
+<div id="drawer"><h3>Evidence</h3><p class="sub">17 figures from the poster and report · click to enlarge · Q or Esc to close</p><div id="grid"></div></div>
+<div id="zoom"><small>← → browse · Esc close</small><img alt=""></div>
+<div id="curtain"><div><span>RPL · Group 9</span><i></i><b id="cnt">00</b></div></div>
+<div id="nogl">This page needs WebGL. Please open it in Chrome or Edge.</div>
+
+<script src="session.js"></script>
+<script src="lib/three.min.js"></script>
+<script src="data/data.js"></script>
+<script src="app.js"></script>
+<script src="player.js"></script>
+</body>
+</html>
