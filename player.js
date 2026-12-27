@@ -31,8 +31,8 @@ viewer.onclose=()=>{document.documentElement.style.overflow='';vp.pause();vp.rem
 $('#closeScreen').onclick=()=>viewer.close()
 $('#showFilms').onclick=()=>open(1)
 $('#showGraphs').onclick=()=>{$('#showGraphs').blur();if(lite)open(0,false);else window.dispatchEvent(new KeyboardEvent('keydown',{key:'q',code:'KeyQ',bubbles:true}))}
-$('#readMode').onclick=()=>{if(lite&&(innerWidth<950||innerWidth<innerHeight)){document.querySelector('#orbit').scrollIntoView({behavior:'smooth',block:'center'});return}location.hash=lite?'tour':'guide';location.reload()}
-if(lite&&(innerWidth<950||innerWidth<innerHeight))$('#readMode').textContent='Spring'
+$('#readMode').onclick=()=>{if(lite&&window.graphicsMissing){document.querySelector('#orbit').scrollIntoView({behavior:'smooth',block:'center'});return}location.hash=lite?'tour':'guide';location.reload()}
+if(lite&&window.graphicsMissing)$('#readMode').textContent='Spring'
 if(lite&&location.hash==='#tour'){$('#readMode').textContent='Top';$('#readMode').onclick=()=>scrollTo(0,0)}
 window.addEventListener('keydown',e=>{
  if(viewer.open){e.stopImmediatePropagation();if(['Escape','v','V'].includes(e.key)){e.preventDefault();viewer.close()}else if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();open(cur+(e.key==='ArrowRight'?1:-1),media)}else if(e.key===' '&&media){e.preventDefault();vp.paused?vp.play():vp.pause()}else if(media&&/^[1-6]$/.test(e.key)){e.preventDefault();open(+e.key-1)}}

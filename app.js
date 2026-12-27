@@ -661,6 +661,14 @@ function setLevel(q,manual=false){
  badge.classList.add('on')
  clearTimeout(lastNote);lastNote=setTimeout(()=>badge.classList.remove('on'),1900)
 }
+function slowHint(){
+ count=msTotal=0;waitUntil=performance.now()+45000
+ const badge=$('#quality')
+ badge.textContent=(matchMedia('(pointer: coarse)').matches?'Slow on this device? Tap here for lighter quality':'Slow on this device? Press L for lighter quality')
+ badge.classList.add('on')
+ clearTimeout(lastNote);lastNote=setTimeout(()=>badge.classList.remove('on'),6500)
+}
+$('#quality').addEventListener('click',()=>setLevel((Q+1)%4,true))
 let stalled=0
 function loop(t){
  const ms=t-tPrev;tPrev=t
@@ -673,8 +681,8 @@ function loop(t){
   if(count>=60)msTotal-=samples[i]
   samples[i]=ms;msTotal+=samples[i];count++
   if(count>=60){
-   if(Q<3 && msTotal/60>28)setLevel(Q+1)
-   else if(Q===3 && msTotal/60>1000/15 && p<.05 && !tw && !jump && location.hash!=='#tour'){
+   if(Q<3 && msTotal/60>28){ if(software)setLevel(Q+1); else slowHint() }
+   else if(Q===3 && software && msTotal/60>1000/15 && p<.05 && !tw && !jump && location.hash!=='#tour'){
     location.hash='slow';location.reload();return
    }
   }
