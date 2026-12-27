@@ -165,7 +165,7 @@ const STOPS = [
 function frameStops(aspect, narrow) {
   STOPS.forEach(s => {
     if (!s.dir) return;
-    const th = Math.tan(s.fov * Math.PI / 360), fx = narrow ? .86 : s.fx, fy = narrow ? .46 : s.fy;
+    const th = Math.tan(s.fov * Math.PI / 360), fx = narrow ? .86 : s.fx, fy = narrow ? .39 : s.fy;
     const d = Math.max(s.ry / (fy * th), s.rx / (fx * th * aspect)), n = Math.hypot(s.dir[0], s.dir[1], s.dir[2]);
     s.c = [s.t[0] + s.dir[0] / n * d, s.t[1] + s.dir[1] / n * d, s.t[2] + s.dir[2] / n * d];
   });
@@ -566,6 +566,26 @@ function splitWords(h) {
   };
   walk(h); return out;
 }
+const mobileCopy = {
+  0:'Swing-up success after 250 high-fidelity (HF) rounds. Across 21 seeds, a little low-fidelity (LF) training helps. Too much hurts.',
+  1:'Left to right: rigid LF joint, stiff HF spring, soft HF spring. All three use the same hand-written LF controller. Watch the right arm fall.',
+  2:'From left to right: arm, torsion spring, motor. The LF model omits the spring. Mean twist in HF rises from 7° with a stiff spring to 65° with a soft one.',
+  3:'Try a soft spring, then a stiff one. This live model uses a hand-written controller designed for the rigid arm.',
+  4:'Left to right: HF only (17.4%), switch at round 100 (46.4%) or 800 (11.8%). With 250 HF rounds each, round 100 wins in all 21 paired seeds.',
+  6:'LF uses springs. HF simulates the rubber with finite elements. A press takes 0.3 vs. 342 seconds. Switch at round 180 or 1,000 and print scores barely change: 92.4 vs. 92.8 out of 100.',
+  7:'The cross blocks show how an LF critic update changes HF predictions. Scroll to compare a stiff spring (A = 0.98) with a soft one (A = 0.11).',
+  9:'24 swing-up settings. From left to right, alignment A increases. Height shows lost HF success in points. Rank correlation: −0.88.',
+  10:'Skill gain peaks at 50% LF success. On the downslope it meets the cost of habits and lost plasticity near 85%. Below: HF points gained per extra LF round.',
+  11:'84 policies reach 85% LF success at rounds 65–295. Switch at 85% or by round 200. Below: HF success on eight held-out seeds.',
+  13:'Earlier, policy-specific switches solved 16 of 18 runs versus 9 at round 200. They saved 13–76% in compute time across four settings.'
+};
+for(const panel of $$('.panel')){
+ const i=Number(panel.dataset.s.split('-')[0]),lead=panel.querySelector('.lede')
+ if(!lead||!mobileCopy[i])continue
+ const compact=document.createElement('p');compact.className='lede mobile-summary'
+ compact.textContent=mobileCopy[i]
+ lead.after(compact)
+}
 const panels = $$('.panel').map(el => {
   const r = el.dataset.s.split('-').map(Number);
   const kids = Array.from(el.children).map(k => ({ el: k, words: /^H[12]$/.test(k.tagName) ? splitWords(k) : null }));
@@ -607,7 +627,7 @@ function layout() {
   $('#track').style.height = (S * (NS - 1) + H) + 'px';
   renderer.setPixelRatio(PR); renderer.setSize(W, H, false); post.size(W * PR, H * PR); mirror.rt.setSize(Math.max(2, W * PR * .7 | 0), Math.max(2, H * PR * .7 | 0));
   floorU.uRefl.value = Q < 1 ? .7 : 0; renderer.shadowMap.enabled = Q < 2; post.bloom = Q < 2;
-  camera.aspect = W / H; frameStops(W / H, W < 900); dust.uniforms.uPx.value = PR * H / 900;
+  camera.aspect = W / H; frameStops(W / H, W <= 900); dust.uniforms.uPx.value = PR * H / 900;
 }
 function goTo(stop, dur) {
   stop = clamp(stop, 0, NS - 1); aim = stop; const y0 = window.scrollY, y1 = stop * S, d = Math.abs(y1 - y0) / S;
@@ -644,6 +664,8 @@ window.addEventListener('pointermove', e => { mx = e.clientX / W * 2 - 1; my = e
 /* ------------------------------------------------------------------ frame */
 const yAxis = new T.Vector3(0, 1, 0);
 const vA = new T.Vector3(), vB = new T.Vector3(), vP = new T.Vector3(), vT = new T.Vector3(), v3 = new T.Vector3();
+let cine = 0, cineT = 0;
+const RSTOP = (vids.find(v => v.el.id === 'vR') || { s: -9 }).s;
 let tPrev = performance.now(), time = 0, intro = -1, frames = 0, shS = 0, raceT = 0, netT = 0, hillT = 0, simAcc = 0, rigSide = 0;
 let clock = 0;
 const qualityNames=['full','balanced','fast','fastest']
@@ -752,8 +774,8 @@ function frame(dt) {
   const screenL=lerp(Math.sign(A.sh),Math.sign(B.sh),e),veil=$('#vig')
   veil.style.opacity=String(Math.abs(screenL));veil.style.transform=screenL<0?'scaleX(-1)':'none'
 
-  shS = lerp(A.sh, B.sh, e) * (W < 900 ? 0 : 1);
-  camera.projectionMatrix.elements[8] = -shS; camera.projectionMatrix.elements[9] = W < 900 ? -.5 * (A.dir || B.dir ? 1 : 0) : 0; camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+  shS = lerp(A.sh, B.sh, e) * (W <= 900 ? 0 : 1);
+  camera.projectionMatrix.elements[8] = -shS; camera.projectionMatrix.elements[9] = W <= 900 ? -.47 * (A.dir || B.dir ? 1 : 0) : 0; camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
   key.position.set(vT.x + 4.5, 13, 8); key.target.position.set(vT.x, 1, 0); rim.position.set(vT.x - 8, 2.2, -7); rim.target.position.set(vT.x, 1.5, 0); warm.position.set(vT.x + 4.5, 2.4, 2.5);
   floor.position.x = Math.round(vT.x / 2) * 2; floor.updateMatrixWorld(); floorU.uCtr.value.set(vT.x, 0, time);
   shaft.position.set(vT.x, .02, 0); v3.set(key.position.x - vT.x, key.position.y, key.position.z).normalize(); shaft.quaternion.setFromUnitVectors(yAxis, v3); shaft.scale.set(1, 15.9, 1); dust.uniforms.uCam.value.copy(vP); dust.uniforms.uT.value = time;
@@ -826,6 +848,9 @@ function frame(dt) {
     L.el.style.transform = 'translate3d(' + ((v3.x * .5 + .5) * W).toFixed(1) + 'px,' + ((-v3.y * .5 + .5) * H).toFixed(1) + 'px,0) translate(' + (tagged ? '0' : '-50%') + ',-50%)';
     L.el.style.opacity = a.toFixed(3); L.on = true;
   }
+  // ---- the robot film grows by itself once its page has settled
+  const nearR = Math.abs(p - RSTOP) < .12; cineT = nearR ? cineT + dt : 0;
+  cine += ((nearR && cineT > 1.1 ? 1 : 0) - cine) * (1 - Math.exp(-dt * 3.2)); if (cine < .001) cine = 0;
   // ---- panels
   const introK = intro < 0 ? 0 : clamp((now - intro) / 1900);
   for (let i = 0; i < panels.length; i++) {
@@ -833,15 +858,16 @@ function frame(dt) {
     if (P.a === 0) inn = Math.min(inn, introK);
     if (inn * (1 - out) < .002) { if (P.on) { P.el.style.visibility = 'hidden'; P.on = false; } continue; }
     if (!P.on) { P.el.style.visibility = 'visible'; P.on = true; }
-    const n = P.kids.length, d = .55 / n;
+    const n = P.kids.length, d = .55 / n, lift = P.a === RSTOP && W >= 900 ? cine : 0;
     for (let k = 0; k < n; k++) {
       const K = P.kids[k], t = clamp((inn - k * d) / (1 - (n - 1) * d)), te = eo(t);
       if (K.words) {
         const m = K.words.length;
         for (let j = 0; j < m; j++) K.words[j].style.transform = 'translate3d(0,' + ((1 - eo(clamp((t - j / m * .55) / .45))) * 108).toFixed(1) + '%,0)';
-        K.el.style.transform = 'translate3d(0,' + (-out * 34).toFixed(1) + 'px,0)'; K.el.style.opacity = (1 - out).toFixed(3);
+        K.el.style.transform = 'translate3d(0,' + (-out * 34 - lift * H * .05).toFixed(1) + 'px,0)'; K.el.style.opacity = (1 - out).toFixed(3);
       } else {
-        K.el.style.transform = 'translate3d(0,' + ((1 - te) * 44 - out * 34).toFixed(1) + 'px,0)'; K.el.style.opacity = (te * (1 - out)).toFixed(3);
+        const gone = lift && K.el.classList.contains('lede') ? 1 - lift : 1;
+        K.el.style.transform = 'translate3d(0,' + ((1 - te) * 44 - out * 34 - lift * H * .05).toFixed(1) + 'px,0)'; K.el.style.opacity = (te * (1 - out) * gone).toFixed(3);
       }
     }
   }
@@ -853,6 +879,13 @@ function frame(dt) {
     const k = eo(inn);
     V.el.style.transform = 'translate3d(' + ((1 - k) * 7).toFixed(2) + 'vw,' + ((1 - k) * 5 - out * 6).toFixed(2) + 'vh,0) rotateY(' + ((1 - k) * -26).toFixed(2) + 'deg) rotateX(' + ((1 - k) * 8).toFixed(2) + 'deg) scale(' + (.88 + .12 * k).toFixed(3) + ')';
     V.el.style.opacity = a.toFixed(3);
+    if (V.el.id === 'vR') {
+      if (W >= 900) {
+        const ar = V.v.videoWidth ? V.v.videoWidth / V.v.videoHeight : 2.9;
+        const h0 = Math.min(H * .42, W * .88 / ar), h1 = Math.min(H * .68, W * .9 / ar), hh = lerp(h0, h1, s5(clamp(cine)));
+        if (Math.abs(hh - (V.hh || 0)) > .4) { V.hh = hh; V.v.style.height = hh.toFixed(1) + 'px'; V.v.style.maxHeight = 'none'; V.v.style.maxWidth = 'none'; V.v.style.width = (hh * ar).toFixed(1) + 'px'; }
+      } else if (V.hh) { V.hh = 0; V.v.style.height = V.v.style.maxHeight = V.v.style.maxWidth = V.v.style.width = ''; }
+    }
     if (a > .6 && !V.play) { V.play = true; try { V.v.currentTime = 0; } catch (err) {} V.v.play().catch(() => {}); } else if (a < .2 && V.play) { V.v.pause(); V.play = false; }
   }
   // ---- HUD
